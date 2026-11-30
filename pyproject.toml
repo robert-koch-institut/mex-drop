@@ -104,9 +104,6 @@ ignore = [
     "N815",    # Allow mixedCase variables in class scope (model compat)
     "RUF012",  # Allow mutable class attributes (pydantic compat)
     "SIM108",  # Allow explicit if-else instead of ternary (easier to read)
-    "TC001",   # Allow typing-only first party imports (TODO: drop with reflex leftovers)
-    "TC002",   # Allow typing-only third party imports (TODO: drop with reflex leftovers)
-    "TC003",   # Allow typing-only standard library imports (TODO: drop with reflex leftovers)
     "TD003",   # Allow TODOs without ticket link (don't punish TODO writers)
     "TRY003",  # Allow long exception message at the raise site (for pydantic)
 ]
@@ -143,6 +140,9 @@ select = ["ALL"]
     "S101",     # Allow use of `assert` in tests
     "SLF",      # Allow private member access
 ]
+
+[tool.ruff.lint.flake8-import-conventions.extend-aliases]
+"reflex" = "rx"
 
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]

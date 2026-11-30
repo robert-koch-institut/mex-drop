@@ -2,7 +2,6 @@ services:
   mex-drop:
     build:
       context: .
-    image: mex-drop:local
     ports:
       - 8020:8020
     environment:
@@ -17,6 +16,6 @@ services:
       retries: 3
       start_period: 30s
     volumes:
-      - drop_data:/app/data
+      - data:/app/data
 volumes:
-  drop_data:
+  data:

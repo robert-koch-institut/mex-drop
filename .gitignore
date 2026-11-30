@@ -10,6 +10,7 @@ __pycache__/
 .eggs/
 .installed.cfg
 .Python
+.web/
 *.egg
 *.egg-info/
 build/

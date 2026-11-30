@@ -35,6 +35,7 @@ echo installing firefox
 uv run playwright install firefox
 exit /b %errorlevel%
 
+
 :lint
 @REM run the linter hooks from pre-commit on all files
 echo linting all files
@@ -52,7 +53,7 @@ exit /b %errorlevel%
 :test
 @REM run the unit and integration test suites
 echo running all tests
-uv run pytest
+uv run pytest --numprocesses=auto --dist=worksteal
 if %errorlevel% neq 0 exit /b %errorlevel%
 uv run test-frontend
 exit /b %errorlevel%

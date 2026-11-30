@@ -3,21 +3,23 @@ import pathlib
 import time
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, Mock, call
 
 import pandas as pd
 import pytest
-from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
+lazy from fastapi.testclient import TestClient
 
 from mex.common.testing import Joker
 from mex.drop.api import main as api_main
 from mex.drop.api.main import get_subdirectory_stats
 from mex.drop.files_io import ALLOWED_CONTENT_TYPES
-from mex.drop.settings import DropSettings
-from mex.drop.types import EntityType, XSystem
 from tests.conftest import TESTDATA_DIR
+lazy from mex.drop.settings import DropSettings
+
+if TYPE_CHECKING:
+    from mex.drop.types import EntityType, XSystem
 
 
 @pytest.fixture

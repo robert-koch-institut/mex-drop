@@ -1,7 +1,7 @@
 import subprocess
 import sys
-from pathlib import Path
 from unittest.mock import MagicMock
+lazy from pathlib import Path
 
 import pytest
 from pytest import MonkeyPatch

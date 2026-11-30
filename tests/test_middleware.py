@@ -1,9 +1,10 @@
+from typing import TYPE_CHECKING
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
 from starlette.responses import PlainTextResponse
-from starlette.types import Receive, Scope, Send
 
 from mex.drop.main import create_fastapi
 from mex.drop.middleware import (
@@ -14,7 +15,10 @@ from mex.drop.middleware import (
     RequestSizeLimitMiddleware,
     add_security_headers,
 )
-from mex.drop.settings import DropSettings
+lazy from mex.drop.settings import DropSettings
+
+if TYPE_CHECKING:
+    from starlette.types import Receive, Scope, Send
 
 
 @pytest.mark.parametrize(

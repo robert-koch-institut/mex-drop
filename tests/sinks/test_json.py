@@ -1,5 +1,5 @@
 import json
-from pathlib import Path
+lazy from pathlib import Path
 
 from mex.drop.sinks.json import json_sink
 

@@ -143,7 +143,7 @@ cosign verify-blob \
 - run `uv run {command} --help` to print instructions
 - run `uv run {command} --debug` for interactive debugging
 
-### Drop
+### drop
 
 - `uv run install-frontend` install Node.js dependencies
 - `uv run build-frontend` build the Angular frontend for production

@@ -1,9 +1,9 @@
 import json
 import re
-from collections.abc import Callable
 from pathlib import Path
 from re import Pattern
 from typing import Any, cast
+lazy from collections.abc import Callable
 
 import pytest
 from fastapi.testclient import TestClient
