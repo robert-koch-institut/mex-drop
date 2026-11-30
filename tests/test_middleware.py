@@ -1,94 +1,58 @@
+from typing import TYPE_CHECKING
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
 from starlette.responses import PlainTextResponse
-from starlette.types import Receive, Scope, Send
 
-from mex.drop.api.main import api
+from mex.drop.main import create_fastapi
 from mex.drop.middleware import (
     API_CSP,
+    APP_CSP,
     DOCS_CSP,
     SECURITY_HEADERS,
     RequestSizeLimitMiddleware,
     add_security_headers,
-    get_frontend_csp,
 )
-from mex.drop.settings import DropSettings
+lazy from mex.drop.settings import DropSettings
+
+if TYPE_CHECKING:
+    from starlette.types import Receive, Scope, Send
 
 
 @pytest.mark.parametrize(
-    ("api_url", "frontend_url", "expected"),
+    ("path", "expected_csp", "expected_cache_control"),
     [
-        (
-            "http://localhost:8021",
-            "http://localhost:8020/",
-            "connect-src 'self' http://localhost:8021 ws://localhost:8021;",
-        ),
-        (
-            "https://dev.example.org/drop-api/",
-            "https://dev.example.org/drop/",
-            "connect-src 'self' https://dev.example.org wss://dev.example.org;",
-        ),
-        (
-            "http://localhost:8021",
-            "http://127.0.0.1:8020/",
-            "connect-src 'self' http://127.0.0.1:8021 ws://127.0.0.1:8021;",
-        ),
-        (
-            "http://0.0.0.0:8021",
-            "http://[::1]:8020/",
-            "connect-src 'self' http://[::1]:8021 ws://[::1]:8021;",
-        ),
-        (
-            "http://localhost:8021",
-            "https://drop.example.org/",
-            "connect-src 'self' https://drop.example.org wss://drop.example.org;",
-        ),
-        (
-            "http://api.example.org:8021",
-            "http://127.0.0.1:8020/",
-            "connect-src 'self' http://api.example.org:8021 ws://api.example.org:8021;",
-        ),
+        ("/", APP_CSP, "no-cache"),
+        ("/docs", DOCS_CSP, "no-cache"),
+        ("/v0/foo", API_CSP, "no-store"),
+        ("/_system/check", API_CSP, "no-store"),
     ],
-    ids=[
-        "http",
-        "https-with-path",
-        "same-domain-ip",
-        "same-domain-ipv6",
-        "same-domain-https",
-        "other-domain",
-    ],
+    ids=["app", "docs", "api", "system"],
 )
-def test_get_frontend_csp(api_url: str, frontend_url: str, expected: str) -> None:
-    assert expected in get_frontend_csp(api_url, frontend_url)
-
-
-@pytest.mark.parametrize(
-    ("path", "expected_csp"),
-    [("/", API_CSP), ("/docs", DOCS_CSP)],
-    ids=["app", "docs"],
-)
-def test_add_security_headers(path: str, expected_csp: str) -> None:
+def test_add_security_headers(
+    path: str, expected_csp: str, expected_cache_control: str
+) -> None:
     app = FastAPI()
 
-    @app.get("/")
-    def root() -> dict[str, str]:
-        return {}
+    @app.get("/{path:path}")
+    def catch_all(path: str) -> dict[str, str]:
+        return {"path": path}
 
-    add_security_headers(app, API_CSP, "no-store")
+    add_security_headers(app)
 
     with TestClient(app) as client:
         response = client.get(path)
 
     assert response.headers["Content-Security-Policy"] == expected_csp
-    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Cache-Control"] == expected_cache_control
     for name, value in SECURITY_HEADERS.items():
         assert response.headers[name] == value
 
 
 def test_redoc_is_disabled() -> None:
-    assert api.redoc_url is None
+    assert create_fastapi("api").redoc_url is None
 
 
 def test_request_size_limit_middleware_without_exception_handling(

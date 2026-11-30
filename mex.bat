@@ -26,11 +26,15 @@ if "%CI%"=="" (
 @REM install packages from lock file in local virtual environment
 echo installing package
 uv sync
-exit /b %errorlevel%
+if %errorlevel% neq 0 exit /b %errorlevel%
+uv run install-and-build-frontend
+if %errorlevel% neq 0 exit /b %errorlevel%
 
 @REM use playwright to install firefox
 echo installing firefox
 uv run playwright install firefox
+exit /b %errorlevel%
+
 
 :lint
 @REM run the linter hooks from pre-commit on all files
@@ -49,13 +53,17 @@ exit /b %errorlevel%
 :test
 @REM run the unit and integration test suites
 echo running all tests
-uv run pytest
+uv run pytest --numprocesses=auto --dist=worksteal
+if %errorlevel% neq 0 exit /b %errorlevel%
+uv run test-frontend
 exit /b %errorlevel%
 
 
 :docs
 @REM use sphinx to auto-generate html docs from code
 echo generating docs
+uv run generate-frontend-docs --output docs/source/frontend_client_docs
+if %errorlevel% neq 0 exit /b %errorlevel%
 uv run sphinx-apidoc -f -o docs/source mex
 if %errorlevel% neq 0 exit /b %errorlevel%
 uv run sphinx-build -aE -b dirhtml docs docs/dist

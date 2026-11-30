@@ -7,6 +7,7 @@
         "github-actions",
         "html",
         "pep621",
+        "npm",
         "pip_requirements",
         "pre-commit"
     ],
@@ -67,6 +68,62 @@
                 "patch",
                 "pin",
                 "digest"
+            ]
+        },
+        {
+            "description": "Group all non-major npm updates into a single PR",
+            "groupName": "npm non-major",
+            "matchCurrentVersion": "!/^0/",
+            "matchManagers": [
+                "npm"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "pin"
+            ]
+        },
+        {
+            "description": "Group Angular + TypeScript non-major updates into a single PR (needs to configure after the npm non-major rule)",
+            "groupName": "all non-major Angular packages",
+            "matchDepTypes": [
+                "dependencies",
+                "devDependencies"
+            ],
+            "matchPackageNames": [
+                "/^@angular/",
+                "@schematics/angular",
+                "@angular-eslint/*",
+                "angular-eslint",
+                "typescript"
+            ],
+            "matchUpdateTypes": [
+                "minor",
+                "patch"
+            ]
+        },
+        {
+            "description": "Group the vitest monorepo into a single PR (needs to be configured after the npm non-major rule), because @vitest/* peer-pin vitest to an exact version, so bumping vitest on its own leaves the lock file unresolvable",
+            "groupName": "vitest",
+            "matchSourceUrls": [
+                "https://github.com/vitest-dev/vitest"
+            ]
+        },
+        {
+            "description": "TypeScript-Major only manually with Angular-Major",
+            "enabled": false,
+            "matchPackageNames": [
+                "typescript"
+            ],
+            "matchUpdateTypes": [
+                "major"
+            ]
+        },
+        {
+            "description": "npm-CLI-Version managed by nodeenv",
+            "enabled": false,
+            "matchPackageNames": [
+                "npm"
             ]
         },
         {

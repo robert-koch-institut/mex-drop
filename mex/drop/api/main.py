@@ -4,9 +4,9 @@ from typing import Annotated, Any
 
 from aiofile import async_open
 from fastapi import (
+    APIRouter,
     Body,
     Depends,
-    FastAPI,
     File,
     Header,
     HTTPException,
@@ -25,30 +25,15 @@ from mex.drop.files_io import (
     validate_file_extension,
     write_to_file,
 )
-from mex.drop.middleware import (
-    API_CSP,
-    RequestSizeLimitMiddleware,
-    add_security_headers,
-)
 from mex.drop.security import get_current_authorized_x_systems, is_authorized
 from mex.drop.settings import DropSettings
 from mex.drop.sinks.json import json_sink
 from mex.drop.types import PATH_REGEX, EntityType, XSystem
 
-api = FastAPI(
-    title="mex-drop",
-    version="v0",
-    contact={"name": "MEx Team", "email": "mex@rki.de"},
-    description="Upload and download data for the MEx service.",
-    redoc_url=None,
-)
-# added first so it runs inside the security headers middleware, which would
-# otherwise wrap the 413 raised while reading the body into an ExceptionGroup
-api.add_middleware(RequestSizeLimitMiddleware)
-add_security_headers(api, API_CSP, "no-store")
+router = APIRouter()
 
 
-@api.post(
+@router.post(
     "/v0/{x_system}/{entity_type}",
     description="Upload arbitrary structured data to MEx.",
     tags=["api"],
@@ -141,7 +126,7 @@ async def drop_data(
     )
 
 
-@api.post(
+@router.post(
     "/v0/{x_system}",
     description="Upload multipart file to MEx.",
     tags=["api"],
@@ -200,7 +185,7 @@ async def drop_data_multipart(
     return Response(status_code=202)
 
 
-@api.get(
+@router.get(
     "/v0/{x_system}/{entity_type}",
     description="Download data from MEx.",
     tags=["api"],
@@ -255,7 +240,7 @@ async def download_data(
         return Response(content=await f.read())
 
 
-@api.get(
+@router.get(
     "/v0/",
     description="List x-systems with available data.",
     tags=["api"],
@@ -291,7 +276,7 @@ def list_x_systems(
     }
 
 
-@api.get(
+@router.get(
     "/v0/{x_system}",
     description="List downloadable entities of an x-system.",
     tags=["api"],
@@ -346,7 +331,7 @@ def list_entity_types(
     }
 
 
-@api.get(
+@router.get(
     "/_system/check",
     tags=["system"],
 )
@@ -383,7 +368,7 @@ def get_subdirectory_stats(base_path: pathlib.Path) -> list[tuple[str, int, floa
     return stats
 
 
-@api.get(
+@router.get(
     "/_system/metrics",
     response_class=PlainTextResponse,
     tags=["system"],

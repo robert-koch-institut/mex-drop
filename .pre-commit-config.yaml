@@ -12,9 +12,14 @@ repos:
     rev: v6.0.0
     hooks:
       - id: pretty-format-json
-        name: json
+        name: root-json
         args: [--autofix, --indent=4, --no-ensure-ascii]
-        exclude: ^(\.cruft\.json|reflex\.lock/)
+        exclude: (.cruft.json|mex/drop/client/)
+      - id: pretty-format-json
+        name: client-json
+        args: [--autofix, --indent=2, --no-ensure-ascii]
+        exclude: package-lock.json
+        files: ^mex/drop/client/
       - id: check-yaml
         name: yaml
         exclude: templates\/[a-z_-]+.yaml
@@ -39,3 +44,10 @@ repos:
       language: system
       pass_filenames: false
       types: [python]
+    - id: ng-lint
+      name: ng-lint
+      entry: uv run exec-npm run lint
+      files: ^mex/drop/client/
+      language: system
+      pass_filenames: false
+      types: [ts]

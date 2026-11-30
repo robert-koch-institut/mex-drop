@@ -131,6 +131,9 @@ out-tsc
 testem.log
 typings
 
+# vitest
+*.snap
+
 # SQLite databases
 *.db
 
@@ -151,3 +154,4 @@ schema.json
 storage/
 tmp*/
 work/
+activate.ps1

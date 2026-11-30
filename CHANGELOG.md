@@ -11,11 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-- upgrade reflex to 0.11
+- BREAKING: replace the reflex frontend with an angular client served by fastapi
+- BREAKING: serve api and frontend from a single process
+- BREAKING: configure server via `MEX_DROP_HOST`, `MEX_DROP_PORT`, `MEX_DROP_BASE_HREF`,
+  `MEX_DROP_CLIENT_DIR` and `MEX_DROP_CORS_ALLOWED_ORIGINS`
 
 ### Deprecated
 
 ### Removed
+
+- remove reflex and the `drop-api` and `drop-frontend` entrypoints
 
 ### Fixed
 

@@ -1,22 +1,20 @@
+import json
 import re
-from collections.abc import Callable
 from pathlib import Path
 from re import Pattern
 from typing import Any, cast
+lazy from collections.abc import Callable
 
 import pytest
-import reflex as rx
 from fastapi.testclient import TestClient
 
-from mex.drop.api.main import api
-from mex.drop.locale_service import LocaleService
-from mex.drop.models import User
+from mex.drop.main import create_fastapi
 from mex.drop.settings import DropSettings
-from mex.drop.state import State
 from mex.drop.types import APIKey, UserDatabase
 
 pytest_plugins = ("mex.common.testing.plugin",)
 TESTDATA_DIR = Path(__file__).parent / "test_files"
+I18N_DIR = Path(__file__).parent.parent / "mex" / "drop" / "client" / "public" / "i18n"
 
 
 TEST_USER_DATABASE = UserDatabase(
@@ -73,13 +71,15 @@ def settings(
 @pytest.fixture
 def api_url(settings: DropSettings) -> str:
     """Return the base url of the running drop api."""
-    return f"http://{settings.drop_api_host}:{settings.drop_api_port}"
+    return f"http://{settings.drop_host}:{settings.drop_port}"
 
 
 @pytest.fixture
 def client() -> TestClient:
     """Return a fastAPI test client initialized with our app."""
-    with TestClient(api, raise_server_exceptions=False) as test_client:
+    with TestClient(
+        create_fastapi("api"), raise_server_exceptions=False
+    ) as test_client:
         return test_client
 
 
@@ -100,28 +100,18 @@ def get_test_key() -> Callable[[str], str]:
     return _get_test_key
 
 
-@pytest.fixture
-def app_state(get_test_key: Callable[[str], str]) -> State:
-    """Fixture to set up a global state with a mock user."""
-    return State(user=User(x_system="test_system", api_key=get_test_key("test_system")))
-
-
-@pytest.fixture
-def drop_state() -> State:
-    """Return a drop state that is properly mounted below the reflex root state.
-
-    Unlike `app_state`, this state is reachable from the reflex root, so reflex can
-    resolve substate paths when a var on it is assigned or reset.
-    """
-    root_state = rx.State()
-    return cast("State", root_state.get_substate(State.get_full_name().split(".")))
+def get_ui_label(locale_id: str, label_id: str) -> str:
+    """Get the ui label for the given label_id in the given locale."""
+    translations = json.loads(
+        (I18N_DIR / f"{locale_id}.json").read_text(encoding="utf-8")
+    )
+    return cast("str", translations[label_id])
 
 
 def build_ui_label_regex(label_id: str) -> Pattern[str]:
     """Match the label for the given label_id in any of the available locales."""
-    service = LocaleService.get()
     ui_labels = (
-        re.escape(service.get_ui_label(locale.id, label_id))
-        for locale in service.get_available_locales()
+        re.escape(get_ui_label(i18n_file.stem, label_id))
+        for i18n_file in sorted(I18N_DIR.glob("*.json"))
     )
     return re.compile(f"({'|'.join(ui_labels)})")

@@ -1,6 +1,6 @@
 import json
-from pathlib import Path
 from typing import Any
+lazy from pathlib import Path
 
 from mex.common.logging import logger
 

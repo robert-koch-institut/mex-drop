@@ -1,4 +1,4 @@
-from collections.abc import Callable
+lazy from collections.abc import Callable
 
 import pytest
 from playwright.sync_api import Page, expect

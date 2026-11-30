@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, field_validator
 
@@ -10,44 +11,38 @@ from mex.drop.types import APIKey, UserDatabase, XSystem
 class DropSettings(BaseSettings):
     """Settings definition for the drop server."""
 
-    drop_api_host: str = Field(
+    drop_host: str = Field(
         "localhost",
         min_length=1,
         max_length=250,
-        description="Host that the drop api will run on.",
-        validation_alias="MEX_DROP_API_HOST",
+        description="Host that the drop server will run on.",
+        validation_alias="MEX_DROP_HOST",
     )
-    drop_api_port: int = Field(
-        8021,
-        gt=0,
-        lt=65536,
-        description="Port that the drop api should listen on.",
-        validation_alias="MEX_DROP_API_PORT",
-    )
-    drop_frontend_port: int = Field(
+    drop_port: int = Field(
         8020,
         gt=0,
         lt=65536,
-        description="Port that the drop frontend should serve on.",
-        validation_alias="MEX_DROP_FRONTEND_PORT",
+        description="Port that the drop server should listen on.",
+        validation_alias="MEX_DROP_PORT",
     )
-    drop_frontend_host: str = Field(
-        "localhost",
-        min_length=1,
-        max_length=250,
-        description="Host that the drop frontend will run on.",
-        validation_alias="MEX_DROP_FRONTEND_HOST",
+    drop_base_href: Literal["/", "/drop/"] = Field(
+        "/",
+        description="Base path that the drop server and frontend are served under.",
+        validation_alias="MEX_DROP_BASE_HREF",
     )
-    drop_frontend_directory: Path = Field(
-        Path("dist"),
+    drop_cors_allowed_origins: list[str] = Field(
+        [],
+        description=(
+            "Origins that browsers may call the drop api from, e.g. "
+            '`["https://admin.example.org"]`. Empty means same-origin only.'
+        ),
+        validation_alias="MEX_DROP_CORS_ALLOWED_ORIGINS",
+    )
+    drop_client_dir: Path = Field(
+        Path(__file__).parent.resolve() / "client" / "dist",
         description="Directory containing the pre-built frontends, one subdirectory "
-        "per frontend path, i.e. `root` for `/` and `drop` for `/drop`.",
-        validation_alias="MEX_DROP_FRONTEND_DIRECTORY",
-    )
-    drop_api_root_path: str = Field(
-        "",
-        description="Root path that the drop server should run under.",
-        validation_alias="MEX_DROP_API_ROOT_PATH",
+        "per base href, i.e. `browser` for `/` and `drop/browser` for `/drop/`.",
+        validation_alias="MEX_DROP_CLIENT_DIR",
     )
     drop_directory: WorkPath = Field(
         WorkPath("data"),
