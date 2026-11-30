@@ -3,8 +3,7 @@ from collections.abc import Callable
 import pytest
 from playwright.sync_api import Page, expect
 
-from mex.drop.locale_service import LocaleService
-from tests.conftest import build_ui_label_regex
+from tests.conftest import build_ui_label_regex, get_ui_label
 
 
 @pytest.mark.integration
@@ -70,9 +69,7 @@ def test_language_switcher_translates_nav_bar(
     locale_id: str,
     expected_nav_item_labels: list[str],
 ) -> None:
-    expected_login_button_label = LocaleService.get().get_ui_label(
-        locale_id, "login.button_login"
-    )
+    expected_login_button_label = get_ui_label(locale_id, "login.button_login")
     page.goto(base_url)
     page.get_by_test_id("input-x-system").fill("test")
     page.get_by_test_id("input-api-key").fill(get_test_key("test"))

@@ -52,6 +52,19 @@ The `mex-drop` package provides an API for uploading data to and downloading dat
 the MEx project. Request payloads need to be JSON-formatted but can have arbitrary
 structures. Accepted data will be ingested and processed asynchronously.
 
+### Client
+
+The client is built with angular and lives in `/mex/drop/client`. The directory is an
+isolated Node environment managed by `nodeenv`. To install node packages you can use
+`uv run exec-npm install <packagename>`. To exec angular specific commands you can use
+`uv run exec-npx ng add <schematic>`.
+
+### API
+
+The API is built with FastAPI and lives in `mex/drop/api`. It serves the upload and
+download endpoints under `/v0` and the system endpoints under `/_system`. The built
+angular client is served by the same process under `/`.
+
 ## License
 
 This package is licensed under the [MIT license](/LICENSE). All other software
@@ -69,7 +82,8 @@ components of the MEx project are open-sourced under the same license as well.
 
 - run all linters with `make lint` or `.\mex.bat lint`
 - run unit and integration tests with `make test` or `.\mex.bat test`
-  - for integration tests you need to start `mex-drop` locally beforehand
+  - for integration tests you need to start `mex-drop` locally beforehand, e.g. with
+    `make start`
 - run just the unit tests with `make unit` or `.\mex.bat unit`
 
 ### Updating dependencies
@@ -90,9 +104,8 @@ components of the MEx project are open-sourced under the same license as well.
 - build image with `make image`
 - run directly using docker `make run`
 - start with docker compose `make start`
-- the image contains pre-built frontends for serving `drop-frontend` on `/` and on
-  `/drop`, select one via `REFLEX_FRONTEND_PATH` and set the api url via
-  `REFLEX_API_URL` at runtime
+- the image contains pre-built frontends for serving on `/` and on `/drop/`,
+  select one via `MEX_DROP_BASE_HREF` at runtime
 
 ### Container verification
 
@@ -130,6 +143,26 @@ cosign verify-blob \
 - run `uv run {command} --help` to print instructions
 - run `uv run {command} --debug` for interactive debugging
 
-### drop
+### Drop
 
-- `drop` starts the drop service
+- `uv run install-frontend` install Node.js dependencies
+- `uv run build-frontend` build the Angular frontend for production
+- `uv run install-and-build-frontend` install dependencies and build
+- `uv run drop` start the drop api and frontend simultaneously
+- `uv run drop --dev` starts the drop api and frontend with hot reload
+- `uv run drop --startup frontend` start only the frontend
+- `uv run drop --startup api` start only the api
+- `uv run test-frontend` run frontend tests and start api automatically
+- `uv run pytest` run python api tests with pytest
+
+### Node
+
+- `uv run exec-npm audit fix` audit node dependencies
+- `uv run exec-npm run ng lint` run ESLint on the Angular frontend
+- `uv run exec-npm run ng lint -- --fix` run ESLint with auto-fix
+- `uv run exec-npx prettier --check src` check formatting
+- `uv run exec-npx prettier --write src` auto-format frontend code
+- `uv run exec-npm run test` run frontend unit tests
+- `uv run exec-npm run start` start Angular dev server with live reload
+- `uv run exec-npm run watch` build frontend in watch mode
+- `uv run exec-npm install --package-lock-only` to update the lock file

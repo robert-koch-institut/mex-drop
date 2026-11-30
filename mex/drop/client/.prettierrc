@@ -1,0 +1,13 @@
+{
+  "printWidth": 100,
+  "singleQuote": false,
+  "endOfLine": "auto",
+  "overrides": [
+    {
+      "files": "*.html",
+      "options": {
+        "parser": "angular"
+      }
+    }
+  ]
+}

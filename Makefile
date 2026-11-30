@@ -22,6 +22,7 @@ install: setup hooks
 	# install packages from lock file in local virtual environment
 	@ echo installing package; \
 	uv sync; \
+	uv run install-and-build-frontend; \
 	# use playwright to install firefox
 	@echo installing firefox; \
 	uv run playwright install firefox; \
@@ -40,6 +41,7 @@ test:
 	# run the unit and integration test suites
 	@ echo running all tests; \
 	uv run pytest; \
+	uv run test-frontend; \
 
 wheel:
 	# build the python package
@@ -54,10 +56,9 @@ image:
 		--tag rki/mex-drop:latest .; \
 
 run: image
-	# run the frontend as a docker container
+	# run the service as a docker container
 	@ echo running docker container mex-drop:${LATEST}; \
 	docker run \
-		--env MEX_DROP_FRONTEND_HOST=0.0.0.0 \
 		--publish 8020:8020 \
 		rki/mex-drop:${LATEST}; \
 
@@ -69,5 +70,6 @@ start:
 docs:
 	# use sphinx to auto-generate html docs from code
 	@ echo generating docs; \
+	uv run generate-frontend-docs --output docs/source/frontend_client_docs; \
 	uv run sphinx-apidoc -f -o docs/source mex; \
 	uv run sphinx-build -aE -b dirhtml docs docs/dist; \

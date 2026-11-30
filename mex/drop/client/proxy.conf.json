@@ -1,0 +1,10 @@
+{
+  "/_system": {
+    "secure": false,
+    "target": "http://127.0.0.1:8020"
+  },
+  "/v0": {
+    "secure": false,
+    "target": "http://127.0.0.1:8020"
+  }
+}

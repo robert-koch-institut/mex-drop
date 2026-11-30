@@ -1,97 +1,170 @@
-from collections.abc import Callable
+import json
+import os
+import subprocess
+import sys
+from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from fastapi import FastAPI, Response
-from fastapi.staticfiles import StaticFiles
-from starlette import status
-from starlette.datastructures import Headers
-from starlette.exceptions import HTTPException
+import click
 
-from mex.drop.middleware import add_security_headers, get_frontend_csp
+from mex.drop.settings import DropSettings
 
-if TYPE_CHECKING:  # pragma: no cover
-    from starlette.types import Scope
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
-# The frontend is pre-built with this api url (see Dockerfile) and the real
-# api url is swapped in when serving the `reflex-env-*.js` chunk.
-API_URL_PLACEHOLDER = "http://mex-api-url-placeholder"
-ROOT_BUILD_NAME = "root"
+settings = DropSettings.get()
 
-
-class SPAStaticFiles(StaticFiles):
-    """Static files that fall back to a given html page for SPA navigation."""
-
-    def __init__(self, *, directory: Path, fallback: str) -> None:
-        """Serve files from `directory` and fall back to `fallback` for html."""
-        super().__init__(directory=directory, html=True)
-        self.fallback = fallback
-
-    async def get_response(self, path: str, scope: Scope) -> Response:
-        """Try to serve the file at `path`, or fall back for SPA navigation."""
-        try:
-            response = await super().get_response(path, scope)
-        except HTTPException as error:
-            if error.status_code != status.HTTP_404_NOT_FOUND:
-                raise
-            response = Response(status_code=status.HTTP_404_NOT_FOUND)
-        # Only fall back for navigation requests (browsers asking for html),
-        # asset requests should get a real 404.
-        if response.status_code == status.HTTP_404_NOT_FOUND and "text/html" in (
-            Headers(scope=scope).get("accept", "")
-        ):
-            return await super().get_response(self.fallback, scope)
-        return response
+CLIENT = Path(__file__).parent.resolve() / "client"
+CLIENT_DIST = settings.drop_client_dir / settings.drop_base_href.strip("/")
+STATIC_DIR = CLIENT_DIST / "browser"
+CLIENT_NODE_MODULES = CLIENT / "node_modules"
+NODE_VIRTUAL_ENV = CLIENT / ".nodeenv"
+NODE_BIN_DIR = NODE_VIRTUAL_ENV / ("Scripts" if sys.platform == "win32" else "bin")
+NODE_BIN = NODE_BIN_DIR / ("node.exe" if sys.platform == "win32" else "node")
 
 
-def get_build_directory(frontend_directory: Path, frontend_path: str) -> Path:
-    """Get the directory of the pre-built frontend for the given frontend path."""
-    build_name = frontend_path.strip("/") or ROOT_BUILD_NAME
-    build_directory = frontend_directory / build_name
-    if not build_directory.is_dir():
-        available = sorted(p.name for p in frontend_directory.glob("*") if p.is_dir())
-        msg = (
-            f"No pre-built frontend for frontend path '{frontend_path}' found in "
-            f"'{frontend_directory}', available builds: {available}"
-        )
-        raise SystemExit(msg)
-    return build_directory
+def _get_node_env() -> dict[str, str]:
+    """Return environment variables for the nodeenv."""
+    env = os.environ.copy()
+    env["NODE_PATH"] = f"{CLIENT_NODE_MODULES}"
+    env["NPM_CONFIG_PREFIX"] = f"{CLIENT}"
+    env["PATH"] = f"{NODE_BIN_DIR}{os.pathsep}{env['PATH']}"
+    return env
 
 
-def render_env_chunk(content: str, api_url: str) -> str:
-    """Replace the api url placeholder in the reflex env chunk."""
-    api_url = api_url.rstrip("/")
-    ws_placeholder = API_URL_PLACEHOLDER.replace("http", "ws", 1)
-    ws_url = api_url.replace("http", "ws", 1)
-    return content.replace(ws_placeholder, ws_url).replace(API_URL_PLACEHOLDER, api_url)
+def _get_npm_command() -> list[str]:
+    """Return the npm command."""
+    if sys.platform == "win32":
+        return [
+            f"{NODE_BIN}",
+            f"{NODE_BIN_DIR / 'node_modules' / 'npm' / 'bin' / 'npm-cli.js'}",
+        ]
+    return ["npm"]
 
 
-def _static_response(content: str) -> Callable[[], Response]:
-    """Return an endpoint that always serves the given javascript content."""
-    return lambda: Response(content, media_type="text/javascript")
+def _get_npx_command() -> list[str]:
+    """Return the npx command."""
+    if sys.platform == "win32":
+        return [
+            f"{NODE_BIN}",
+            f"{NODE_BIN_DIR / 'node_modules' / 'npm' / 'bin' / 'npx-cli.js'}",
+        ]
+    return ["npx"]
 
 
-def create_frontend_app(
-    build_directory: Path, frontend_path: str, api_url: str
-) -> FastAPI:
-    """Create an app serving the pre-built frontend with the given api url."""
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    add_security_headers(
-        app,
-        lambda request: get_frontend_csp(api_url, str(request.url)),
-        "no-cache",
+def exec_npm(npm_args: list[str]) -> subprocess.CompletedProcess[bytes]:
+    """Execute an npm command using the nodeenv environment."""
+    return subprocess.run(  # noqa: S603
+        [*_get_npm_command(), *npm_args],
+        check=True,
+        env=_get_node_env(),
+        cwd=CLIENT,
     )
-    for env_chunk in build_directory.glob("**/assets/reflex-env-*.js"):
-        content = render_env_chunk(env_chunk.read_text(encoding="utf-8"), api_url)
-        app.get(f"/{env_chunk.relative_to(build_directory).as_posix()}")(
-            _static_response(content)
-        )
-    prefix = frontend_path.strip("/")
-    app.mount(
-        "/",
-        SPAStaticFiles(
-            directory=build_directory,
-            fallback=f"{prefix}/404.html" if prefix else "404.html",
-        ),
+
+
+def exec_npx(npx_args: list[str]) -> subprocess.CompletedProcess[bytes]:
+    """Execute an npx command using the nodeenv environment."""
+    return subprocess.run(  # noqa: S603
+        [*_get_npx_command(), *npx_args],
+        check=True,
+        env=_get_node_env(),
+        cwd=CLIENT,
     )
-    return app
+
+
+def exec_py(py_args: list[str]) -> subprocess.CompletedProcess[bytes]:
+    """Execute a python module as a subprocess using the current executable."""
+    return subprocess.run(  # noqa: S603
+        [sys.executable, "-m", *py_args],
+        check=True,
+    )
+
+
+@contextmanager
+def npm_watch() -> Generator[subprocess.Popen[bytes]]:
+    """Start `npm run watch` and terminate it on exit."""
+    process = subprocess.Popen(  # noqa: S603
+        [
+            *_get_npm_command(),
+            "run",
+            "watch",
+            "--",
+            "--output-path",
+            str(CLIENT_DIST),
+        ],
+        env=_get_node_env(),
+        cwd=CLIENT,
+    )
+    try:
+        yield process
+    finally:
+        process.terminate()
+        process.wait()
+
+
+def npm() -> None:
+    """Run npm commands via `uv run run-npm ...`."""
+    try:
+        exec_npm(sys.argv[1:])
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(exc.returncode) from None
+
+
+def npx() -> None:
+    """Run npx commands via `uv run run-npx ...`."""
+    try:
+        exec_npx(sys.argv[1:])
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(exc.returncode) from None
+
+
+def read_npm_version_from_package_json() -> str | None:
+    """Reads the npm version from package.json['packageManager']."""
+    with Path.open(CLIENT / "package.json", encoding="utf-8") as package_json_file:
+        package_json = json.load(package_json_file)
+        if "packageManager" in package_json:
+            pack_man = cast("str", package_json["packageManager"])
+            return pack_man.replace("npm@", "")
+    return None
+
+
+def install() -> None:
+    """Install nodeenv and npm dependencies."""
+    exec_py(["nodeenv", f"{NODE_VIRTUAL_ENV}", "--force"])
+    exec_npm(["clean-install"])
+
+
+@click.command()
+@click.option(
+    "--output",
+    type=click.Path(dir_okay=True, file_okay=False, resolve_path=True, path_type=Path),
+    required=False,
+    default=None,
+    help="Path to the target output dir (optional).",
+)
+def generate_docs(output: Path | None) -> None:
+    """Generates the docs under the given output path."""
+    args = ["--", "--out", output.as_posix()] if output else []
+    exec_npm(["run", "docs", *args])
+
+
+def build() -> None:
+    """Build the angular frontend."""
+    exec_npm(
+        [
+            "run",
+            "build",
+            "--",
+            "--output-path",
+            str(CLIENT_DIST),
+            "--base-href",
+            settings.drop_base_href,
+        ]
+    )
+
+
+def install_and_build() -> None:
+    """Install dependencies and build the angular frontend."""
+    install()
+    build()

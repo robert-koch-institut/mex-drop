@@ -14,17 +14,10 @@ COPY . .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN uv export --no-dev --no-editable | uv pip install --system --no-deps -r -
 
-# pre-build the frontend for serving on `/` and on `/drop`, using a placeholder for
-# the api url that is replaced at runtime (see `mex/drop/frontend.py`),
-# the root build uses an empty frontend path, because `/` breaks the vite base url
-ENV REFLEX_API_URL=http://mex-api-url-placeholder
-RUN REFLEX_FRONTEND_PATH= reflex export --frontend-only --no-zip --no-ssr \
-    && mkdir dist \
-    && mv .web/build/client dist/root \
-    && rm -rf .web
-RUN REFLEX_FRONTEND_PATH=/drop reflex export --frontend-only --no-zip --no-ssr \
-    && mv .web/build/client dist/drop \
-    && rm -rf .web
+# pre-build the frontend for serving on `/` and on `/drop/`
+RUN install-frontend
+RUN MEX_DROP_CLIENT_DIR="/build/dist" MEX_DROP_BASE_HREF="/"      build-frontend
+RUN MEX_DROP_CLIENT_DIR="/build/dist" MEX_DROP_BASE_HREF="/drop/" build-frontend
 
 FROM python:3.15-slim@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
 
@@ -37,22 +30,15 @@ LABEL org.opencontainers.image.vendor="robert-koch-institut"
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONOPTIMIZE=1
 
-ENV REFLEX_APP_NAME=mex
-ENV REFLEX_FRONTEND_PORT=8020
-ENV REFLEX_DEPLOY_URL=http://localhost:8020
-ENV REFLEX_BACKEND_PORT=8021
-ENV REFLEX_API_URL=http://localhost:8021
-ENV REFLEX_TELEMETRY_ENABLED=False
-ENV REFLEX_ENV_MODE=prod
+ENV MEX_DROP_CLIENT_DIR="/app/dist"
+ENV MEX_DROP_HOST="0.0.0.0"
+ENV MEX_DROP_BASE_HREF="/"
 
 WORKDIR /app
 
 COPY --from=builder /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
-COPY --from=builder /usr/local/bin/drop-api /usr/local/bin/drop-api
-COPY --from=builder /usr/local/bin/drop-frontend /usr/local/bin/drop-frontend
-COPY --from=builder --chown=10001 /build/assets assets
-COPY --from=builder --chown=10001 /build/rxconfig.py rxconfig.py
-COPY --from=builder --chown=10001 /build/dist dist
+COPY --from=builder /usr/local/bin/drop /usr/local/bin/drop
+COPY --from=builder --chown=10001 /build/dist /app/dist
 
 RUN chown 10001 /app
 
@@ -63,6 +49,5 @@ RUN mkdir --parents /app/data && chown 10001 /app/data
 USER 10001
 
 EXPOSE 8020
-EXPOSE 8021
 
-ENTRYPOINT [ "drop-frontend" ]
+ENTRYPOINT [ "drop" ]

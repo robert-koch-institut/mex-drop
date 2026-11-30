@@ -1,0 +1,48 @@
+{
+    "compounds": [
+        {
+            "configurations": [
+                "drop-api-debug",
+                "angular-dev[edge]"
+            ],
+            "name": "Run Drop (debug-edge)"
+        },
+        {
+            "configurations": [
+                "drop-api-debug",
+                "angular-dev[firefox]"
+            ],
+            "name": "Run Drop (debug-firefox)"
+        }
+    ],
+    "configurations": [
+        {
+            "connect": {
+                "host": "0.0.0.0",
+                "port": 5678
+            },
+            "name": "drop-api-debug",
+            "preLaunchTask": "drop-api-debug",
+            "request": "attach",
+            "type": "debugpy"
+        },
+        {
+            "name": "angular-dev[edge]",
+            "preLaunchTask": "angular-dev",
+            "request": "launch",
+            "sourceMaps": true,
+            "type": "msedge",
+            "url": "http://localhost:4200",
+            "webRoot": "${workspaceFolder}/mex/drop/client"
+        },
+        {
+            "name": "angular-dev[firefox]",
+            "preLaunchTask": "angular-dev",
+            "request": "launch",
+            "type": "firefox",
+            "url": "http://localhost:4200",
+            "webRoot": "${workspaceFolder}/mex/drop/client"
+        }
+    ],
+    "version": "0.2.0"
+}

@@ -10,7 +10,6 @@ __pycache__/
 .eggs/
 .installed.cfg
 .Python
-.web/
 *.egg
 *.egg-info/
 build/
@@ -131,6 +130,9 @@ out-tsc
 testem.log
 typings
 
+# vitest
+*.snap
+
 # SQLite databases
 *.db
 
@@ -151,3 +153,4 @@ schema.json
 storage/
 tmp*/
 work/
+activate.ps1

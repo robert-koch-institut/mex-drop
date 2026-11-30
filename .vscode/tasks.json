@@ -1,0 +1,39 @@
+{
+    "tasks": [
+        {
+            "command": "uv run debugpy --listen 0.0.0.0:5678 --wait-for-client --log-to-stderr -m mex.drop.main --startup api",
+            "isBackground": true,
+            "label": "drop-api-debug",
+            "problemMatcher": {
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "wait_for_client()"
+                },
+                "pattern": {
+                    "file": 1,
+                    "location": 2,
+                    "message": 3,
+                    "regexp": "^$"
+                }
+            },
+            "type": "shell"
+        },
+        {
+            "command": "uv run exec-npx ng serve",
+            "isBackground": true,
+            "label": "angular-dev",
+            "problemMatcher": {
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "Building...",
+                    "endsPattern": "Application bundle generation complete."
+                },
+                "owner": "typescript",
+                "pattern": "$tsc"
+            },
+            "type": "shell"
+        }
+    ],
+    "version": "2.0.0"
+}

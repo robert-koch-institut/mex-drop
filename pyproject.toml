@@ -9,20 +9,19 @@ urls = { Repository = "https://github.com/robert-koch-institut/mex-drop" }
 requires-python = ">=3.15,<3.16"
 dependencies = [
     "aiofile>=3,<4",
-    "babel>=2.18,<3",
+    "backoff>=2,<3",
+    "click>=8,<9",
     "fastapi[standard]>=0.141,<1",
     "mex-common>=3,<4",
-    "polib>=1.2,<1.3",
+    "nodeenv>=1.12,<2",
     "pydantic>=2,<3",
-    "reflex>=0.11,<0.12",
-    "sqlalchemy[asyncio]>=2,<3",
-    "starlette>=1,<2",
-    "typer>=0.27,<1",
+    "requests>=2,<3",
     "uvicorn>=0.52,<1",
 ]
 
 [dependency-groups]
 dev = [
+    "debugpy>=1.8",
     "httpx>=0.28",
     "ipdb>=0.13",
     "mypy>=1",
@@ -31,16 +30,22 @@ dev = [
     "pytest-cov>=7",
     "pytest-playwright>=0.7",
     "pytest-random-order>=1",
+    "pytest-xdist>=3",
     "pytest>=9",
     "ruff>=0.16",
     "sphinx>=9",
-    "types-polib",
+    "types-requests",
 ]
 
 [project.scripts]
 drop = "mex.drop.main:main"
-drop-api = "mex.drop.main:drop_api"
-drop-frontend = "mex.drop.main:drop_frontend"
+exec-npm = "mex.drop.frontend:npm"
+exec-npx = "mex.drop.frontend:npx"
+install-frontend = "mex.drop.frontend:install"
+build-frontend = "mex.drop.frontend:build"
+install-and-build-frontend = "mex.drop.frontend:install_and_build"
+test-frontend = "mex.drop.testing:run"
+generate-frontend-docs = "mex.drop.frontend:generate_docs"
 
 [tool.cruft]
 template = "https://github.com/robert-koch-institut/mex-template"
@@ -53,18 +58,6 @@ context = 5
 show_error_codes = true
 strict = true
 plugins = ["pydantic.mypy"]
-
-[[tool.mypy.overrides]]
-module = "reflex.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = [
-    "reflex_components_core.*",
-    "reflex_components_radix.*",
-    "reflex_components_sonner.*",
-]
-follow_untyped_imports = true
 
 [tool.pydantic-mypy]
 warn_untyped_fields = true
@@ -111,9 +104,9 @@ ignore = [
     "N815",    # Allow mixedCase variables in class scope (model compat)
     "RUF012",  # Allow mutable class attributes (pydantic compat)
     "SIM108",  # Allow explicit if-else instead of ternary (easier to read)
-    "TC001",   # Allow typing-only first party imports for state modules
-    "TC002",   # Allow typing-only third party imports for state modules
-    "TC003",   # Allow typing-only standard library imports for state modules
+    "TC001",   # Allow typing-only first party imports (TODO: drop with reflex leftovers)
+    "TC002",   # Allow typing-only third party imports (TODO: drop with reflex leftovers)
+    "TC003",   # Allow typing-only standard library imports (TODO: drop with reflex leftovers)
     "TD003",   # Allow TODOs without ticket link (don't punish TODO writers)
     "TRY003",  # Allow long exception message at the raise site (for pydantic)
 ]
@@ -151,9 +144,6 @@ select = ["ALL"]
     "SLF",      # Allow private member access
 ]
 
-[tool.ruff.lint.flake8-import-conventions.extend-aliases]
-"reflex" = "rx"
-
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = ["pydantic.BaseModel"]
 
@@ -169,6 +159,16 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["mex"]
+exclude = [
+    "mex/drop/client/.angular",
+    "mex/drop/client/.nodeenv",
+    "mex/drop/client/node_modules",
+]
 
 [tool.hatch.build.targets.sdist]
 packages = ["mex"]
+exclude = [
+    "mex/drop/client/.angular",
+    "mex/drop/client/.nodeenv",
+    "mex/drop/client/node_modules",
+]
