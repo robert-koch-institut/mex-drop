@@ -117,6 +117,7 @@ dmypy.json
 .angular/
 .nodeenv
 .sass-cache/
+*.snap
 connect.lock
 coverage
 libpeerconnection.log
@@ -133,11 +134,12 @@ typings
 .aws/
 .cruft.json
 .invenio.private
+.nux/
 .states
 .tmp_dagster_home_*
-.nux/
 .web
 *.ndjson
+activate.ps1
 assets/external/
 data/
 identity.csv
