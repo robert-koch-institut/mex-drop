@@ -900,7 +900,7 @@ wheels = [
 
 [[package]]
 name = "mex-common"
-version = "4.0.0"
+version = "5.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "backoff" },
@@ -915,9 +915,9 @@ dependencies = [
     { name = "requests" },
     { name = "tabulate" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/d3/3b03d525522b26c90369f73be3717766069cad9ecfaecf04199cb1aa874f/mex_common-4.0.0.tar.gz", hash = "sha256:0847c1c50f0e296a4d89cc92c804d3b95d7440af6475e33fdff0644a20085cae", size = 110182, upload-time = "2026-11-30T15:12:53.355Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/cc/5c17542b81c50c495275dc1b1713fbe91e2c1522d2379244802933f3c627/mex_common-5.0.0.tar.gz", hash = "sha256:ebcd4981077498120e688f33351e25ce8e0fc68e2ee3159df17ed2737539c7d4", size = 119463, upload-time = "2026-12-14T14:14:33.279Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/69/a8db6a7201fc62fb895b73d3dd32f10e1bbcec33a875047d91f86eabf887/mex_common-4.0.0-py3-none-any.whl", hash = "sha256:fb13d5fe730987569595c2a4791229879b9bcf7f8b4cb4cfff8200d476c7c029", size = 162147, upload-time = "2026-11-30T15:12:51.853Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/e7/868503dd63c36db597188a0c51127f08001118005a66e866fd44edc2abde/mex_common-5.0.0-py3-none-any.whl", hash = "sha256:e95b45317e051556d8e5af64fe36234f96708a8a07ae7eaacea1ef180c47468a", size = 170762, upload-time = "2026-12-14T14:14:32.127Z" },
 ]
 
 [[package]]
@@ -959,7 +959,7 @@ requires-dist = [
     { name = "aiofile", specifier = ">=3,<4" },
     { name = "babel", specifier = ">=2.18,<3" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.141,<1" },
-    { name = "mex-common", specifier = ">=4,<5" },
+    { name = "mex-common", specifier = ">=5,<6" },
     { name = "polib", specifier = ">=1.2,<1.3" },
     { name = "pydantic", specifier = ">=2,<3" },
     { name = "reflex", specifier = ">=0.11,<0.12" },
@@ -987,11 +987,11 @@ dev = [
 
 [[package]]
 name = "mex-model"
-version = "5.2.2"
+version = "5.3.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a2/f0/5ed5b85496c57d68043ff4aa8aea3c34e6139f1c224f0baf0d18fb7f70a5/mex_model-5.2.2.tar.gz", hash = "sha256:fe1a53bab2293b199b9df1db8fce1981506118dc38a826f6ad8301d65a5c6244", size = 73237, upload-time = "2026-10-27T13:47:38.819Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/39/4628eff1eec2668dad595a8be32d0dc17e17666f37e21a377c7251322b2f/mex_model-5.3.0.tar.gz", hash = "sha256:a73d11bf6e5d03c1585bc63dd6a0bcb6783b131a0a83dd70a02c1fb74d9c2fcd", size = 122347, upload-time = "2026-11-25T12:07:47.113Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/13/e0/a08e9abeb25959d6daf193d017ddb12cff2d6310c3393cfe3840e0c069ee/mex_model-5.2.2-py3-none-any.whl", hash = "sha256:b3f5bfe95f586074eba35eef407a564121b002f0fd0598661c2f64ee32aa8417", size = 116045, upload-time = "2026-10-27T13:47:37.576Z" },
+    { url = "https://files.pythonhosted.org/packages/15/30/a1d6fe0ad0e1d2b383a29d73dd853e14f602942728d1cf641991af6232e5/mex_model-5.3.0-py3-none-any.whl", hash = "sha256:20ee95407dd2001ee1cde31b6f10079cd1b0dcf319b0bef4489f3b96b3d416f5", size = 165557, upload-time = "2026-11-25T12:07:45.936Z" },
 ]
 
 [[package]]
