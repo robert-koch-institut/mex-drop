@@ -1,7 +1,12 @@
 @echo off
+setlocal EnableDelayedExpansion
 
 set target=%1
 
+set "UV_VERSION=0.13.12"
+
+if "%target%"=="ensure-uv" goto ensure-uv
+if "%target%"=="hooks" goto hooks
 if "%target%"=="install" goto install
 if "%target%"=="lint" goto lint
 if "%target%"=="unit" goto unit
