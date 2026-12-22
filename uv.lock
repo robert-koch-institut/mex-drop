@@ -364,7 +364,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -375,9 +375,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/90/26e35edac22d795c259f9c54dc97c28a08b53ec03c35225bfc5426974341/fastapi-0.168.3.tar.gz", hash = "sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02", size = 569014, upload-time = "2026-12-17T21:44:07.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/6c/d99381b3fdd5762e1bde4242d4a1e104be4c5914f0f1d2acd841febc50ab/fastapi-0.168.4.tar.gz", hash = "sha256:20f79c987662b83fffef28c71b4893335f5019638e05ab99d9da7c836bed107a", size = 569264, upload-time = "2026-12-21T14:34:56.817Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb", size = 165471, upload-time = "2026-12-17T21:44:05.508Z" },
+    { url = "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl", hash = "sha256:93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66", size = 165487, upload-time = "2026-12-21T14:34:55.367Z" },
 ]
 
 [package.optional-dependencies]
@@ -398,16 +398,16 @@ standard = [
 
 [[package]]
 name = "fastapi-cli"
-version = "0.0.34"
+version = "0.0.35"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "rich-toolkit" },
     { name = "typer" },
     { name = "uvicorn", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d8/5e/3a9e46c4cd730cfe564a86553772b00e5bcebf773da470941ea862ca0b2b/fastapi_cli-0.0.34.tar.gz", hash = "sha256:7eeb74cf83edd75d22a9289713db03d8a0be3ed7a8daa48a3703a12d4f2a4615", size = 26477, upload-time = "2026-11-13T16:44:56.651Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dd/54/19adc3d5e35e68fa1c34cd9e3811fb71700dbb822b57904ed66f7a7a0549/fastapi_cli-0.0.35.tar.gz", hash = "sha256:81bf6e05d796e2ba5d8fde405d2f38b335cf302946d69c63a545530d74cbbfeb", size = 26976, upload-time = "2026-12-21T21:42:47.887Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/3a/55c60f574ee03db3b11a21ea42f4f784e36163c22b2800eebc725f23f028/fastapi_cli-0.0.34-py3-none-any.whl", hash = "sha256:4a1185b66308c7543e98957426a8ecd205d58853514cb9a68c78066f2e6e467b", size = 14472, upload-time = "2026-11-13T16:44:55.565Z" },
+    { url = "https://files.pythonhosted.org/packages/48/b6/a3991e2a7ca57d23f0652b9d52f5462360e4f88c429d66d4bbee8ad6dbe4/fastapi_cli-0.0.35-py3-none-any.whl", hash = "sha256:612ad1d25e28c427ab6c9e74bc00093a5969c3edb6a0d60839b0ad8713146fae", size = 14663, upload-time = "2026-12-21T21:42:47.132Z" },
 ]
 
 [package.optional-dependencies]
@@ -1649,7 +1649,7 @@ wheels = [
 
 [[package]]
 name = "reflex"
-version = "0.12.1"
+version = "0.12.1.post1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -1679,14 +1679,14 @@ dependencies = [
     { name = "starlette" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/49/46/4c51c69a032f3e34f0ad70d174802b0ee2929b586f910af2440d3c055e3b/reflex-0.12.1.tar.gz", hash = "sha256:02567b9d9eb9a460f7a1874f54243ef1df82cb7ae236541b65aacc1531032ade", size = 307802, upload-time = "2026-12-17T21:08:06.413Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d7/01/bed8c4ae413c8417be8a399fcbd89c222416942d1c55a8346d08738c22a3/reflex-0.12.1.post1.tar.gz", hash = "sha256:384ef55c24d8bb71361feadee401ab9c59f40e662668c336c008ba38b94d1f47", size = 307855, upload-time = "2026-12-21T23:20:20.243Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/f4/4e2a81a23579f01e9abdfffc9d22fde5139ea5425ad03cc7a71ceb192de1/reflex-0.12.1-py3-none-any.whl", hash = "sha256:4b8a457277b5b2e1d96bad68e7a7c0a5bbf72fdd6b05f441088c3f74c34d3b02", size = 351155, upload-time = "2026-12-17T21:08:04.601Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/76/5d044a8b27af8260774d96471f52da8d4f04007fdda4ed918521905fe495/reflex-0.12.1.post1-py3-none-any.whl", hash = "sha256:edae5d3024ed83468e713af217fad969b2bccf32085038b9b9e030522627d06d", size = 351231, upload-time = "2026-12-21T23:20:18.54Z" },
 ]
 
 [[package]]
 name = "reflex-base"
-version = "0.12.1"
+version = "0.12.1.post1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "packaging" },
@@ -1695,9 +1695,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "wrapt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f9/1b/15101748aef3de1f2d08470b55b7bcca9379bffd0e5cf9daccf5077089a3/reflex_base-0.12.1.tar.gz", hash = "sha256:5c4945d46aeac7f61ffa84d0f2c9dd11b4a4a1685e9f9dd25793b0515b9e3357", size = 534861, upload-time = "2026-12-17T20:49:46.653Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/9d/f4d364a95c2734f13b2c79bd682b8d3e2c1663521459b7555978d78f865d/reflex_base-0.12.1.post1.tar.gz", hash = "sha256:97d4bcde81bdcfedf26d772136d2024d6a95ee331bdedccfe3e19c8e97f4c565", size = 535381, upload-time = "2026-12-21T23:18:12.699Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/02/31c04e2d6c40203fbd3149e8d5371b808a3c47cabb1f95198fdc64b4575e/reflex_base-0.12.1-py3-none-any.whl", hash = "sha256:881bb8812e86c5803a1c1907c3b28939376b3456f542b65b435649c43a1c3ae8", size = 561082, upload-time = "2026-12-17T20:49:45.509Z" },
+    { url = "https://files.pythonhosted.org/packages/92/05/28b9d9bf0a202b8051b264b3d88e28309a6164cbf4d7bb88bb084e804c8a/reflex_base-0.12.1.post1-py3-none-any.whl", hash = "sha256:d31f6f870530342a5479fecc7e2fa7ba7fc8533784cb9092ff88bdedb08916a1", size = 561474, upload-time = "2026-12-21T23:18:11.316Z" },
 ]
 
 [[package]]
@@ -1731,7 +1731,7 @@ wheels = [
 
 [[package]]
 name = "reflex-components-core"
-version = "0.12.1"
+version = "0.12.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "python-multipart" },
@@ -1741,9 +1741,9 @@ dependencies = [
     { name = "starlette" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0b/ac/bb35e4b183ad7ea356ec0362322339efb24ea47114258db8b2cbff511ab6/reflex_components_core-0.12.1.tar.gz", hash = "sha256:580cf218c600aeaf17218f7a7983aab8d68b261ef44aa49054b1269f59cd7ce5", size = 122405, upload-time = "2026-12-17T21:01:31.323Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3a/57/e86cbb2f160e232b888b640b369be9a2ad9a7210ae522cfc5ece7e81eff5/reflex_components_core-0.12.2.tar.gz", hash = "sha256:94a11fb43ee987bbff2d4e8e7e38b37b061465914d9105cb41821677f51239a8", size = 122673, upload-time = "2026-12-21T18:49:13.338Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ec/94/55b7832faee39519f42e6c2180875df4c8a156e95af792e709a4ccdabfd5/reflex_components_core-0.12.1-py3-none-any.whl", hash = "sha256:fc8e2350583844d3db52ecbc9486100346dd300ea0085e60cdf979c15e6af27e", size = 186788, upload-time = "2026-12-17T21:01:30.024Z" },
+    { url = "https://files.pythonhosted.org/packages/03/83/1bc7fdc20cdc47cdcd8267a29a57dd83bfa63e8f8822a690474c1494e1fc/reflex_components_core-0.12.2-py3-none-any.whl", hash = "sha256:5ab613628692ed2d3773fd0c79a478dc0e7a52ace5826a1d8cf67fa9d20195a1", size = 186935, upload-time = "2026-12-21T18:49:12.219Z" },
 ]
 
 [[package]]
