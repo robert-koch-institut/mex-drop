@@ -2,17 +2,26 @@
 
 FROM python:3.15@sha256:d7b6a37ac99f6b70421289ab39653d5afa3442dbf8da38fe9da1faed005561d8 AS builder
 
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
+
 WORKDIR /build
 
-ENV PIP_DISABLE_PIP_VERSION_CHECK=on
-ENV PIP_NO_INPUT=on
-ENV PIP_PREFER_BINARY=on
-ENV PIP_PROGRESS_BAR=off
+# Compile bytecode for faster startup and ensure uv copies wheels instead of hardlinking across layers
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+ENV UV_PYTHON_DOWNLOADS=0
+ENV UV_PROJECT_ENVIRONMENT=/app/.venv
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project --no-dev
 
 COPY . .
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-editable --no-dev
 
-RUN pip install --no-cache-dir -r requirements.txt
-RUN uv export --no-dev --no-editable | uv pip install --system --no-deps -r -
+ENV PATH="/app/.venv/bin:$PATH"
 
 # pre-build the frontend for serving on `/` and on `/drop`, using a placeholder for
 # the api url that is replaced at runtime (see `mex/drop/frontend.py`),
@@ -47,9 +56,8 @@ ENV REFLEX_ENV_MODE=prod
 
 WORKDIR /app
 
-COPY --from=builder /usr/local/lib/python3.15/site-packages /usr/local/lib/python3.15/site-packages
-COPY --from=builder /usr/local/bin/drop-api /usr/local/bin/drop-api
-COPY --from=builder /usr/local/bin/drop-frontend /usr/local/bin/drop-frontend
+COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+ENV PATH="/app/.venv/bin:$PATH"
 COPY --from=builder --chown=10001 /build/assets assets
 COPY --from=builder --chown=10001 /build/rxconfig.py rxconfig.py
 COPY --from=builder --chown=10001 /build/dist dist
