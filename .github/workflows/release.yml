@@ -37,7 +37,6 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup python
@@ -52,10 +51,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          key: uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
           restore-keys: |
-            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
-            uv-${{ runner.os }}-
+            uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-3.15-
 
       - name: Install dependencies
         run: |
@@ -92,9 +91,12 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
           ref: ${{ needs.release.outputs.tag }}
           persist-credentials: false
+
+      - name: Resolve release commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Login to container registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -112,7 +114,7 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:${{ steps.commit.outputs.sha }}
           outputs: type=image,oci-mediatypes=true
 
       - name: Install cosign
@@ -150,7 +152,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          ref: ${{ needs.release.outputs.tag }}
           persist-credentials: false
 
       - name: Setup python
@@ -165,10 +167,10 @@ jobs:
             ~/.local/bin/uv
             ~/.local/bin/uvx
             ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
+          key: uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-${{ hashFiles('uv.lock') }}
           restore-keys: |
-            uv-${{ runner.os }}-${{ hashFiles('Makefile') }}-
-            uv-${{ runner.os }}-
+            uv-${{ runner.os }}-3.15-${{ hashFiles('Makefile') }}-
+            uv-${{ runner.os }}-3.15-
 
       - name: Install dependencies
         run: |
@@ -181,7 +183,9 @@ jobs:
 
       - name: Sign Python release artifacts
         run: |
-          uv run sigstore sign dist/*
+          # keep signatures out of dist, because everything in there goes to PyPI
+          mkdir signatures
+          uv run sigstore sign --output-directory signatures dist/*
 
       - name: Draft release announcement
         env:
@@ -204,4 +208,5 @@ jobs:
           TAG: ${{ needs.release.outputs.tag }}
         run: |
           gh release create "${TAG}" \
-          --notes-file release.md --latest --verify-tag dist/*
+          --notes-file release.md --latest --verify-tag \
+          dist/*.whl dist/*.tar.gz signatures/*
