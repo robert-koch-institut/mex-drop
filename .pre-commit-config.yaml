@@ -38,4 +38,4 @@ repos:
       files: ^(mex|tests)/|pyproject\.toml$
       language: system
       pass_filenames: false
-      types: [python]
+      types_or: [python, toml]
